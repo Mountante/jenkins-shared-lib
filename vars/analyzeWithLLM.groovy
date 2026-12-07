@@ -29,7 +29,6 @@ ${buildLog}"""
                 messages: [[role: 'user', content: prompt]],
                 max_tokens: 500
             ]),
-            returnResponse: true,
             validResponseCodes: '100:399'
         )
 
