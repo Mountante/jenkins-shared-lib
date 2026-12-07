@@ -3,7 +3,7 @@
 
 def call(Map config = [:]) {
     def maxLines = config.maxLines ?: 150
-    def llmUrl   = config.llmUrl   ?: 'http://192.168.56.1:1234/v1/chat'
+    def llmUrl   = config.llmUrl   ?: 'http://192.168.56.1:1234/api/v1/chat'
     def model    = config.model    ?: 'inkling-2-mini-uncensored'
 
     echo "Запуск анализа логов через LLM (модель: ${model})..."
@@ -27,7 +27,7 @@ ${buildLog}"""
             requestBody: groovy.json.JsonOutput.toJson([
                 model: model,
                 messages: [[role: 'user', content: prompt]],
-                max_tokens: 500
+                max_tokens: 5000
             ]),
             validResponseCodes: '100:399'
         )
