@@ -4,7 +4,7 @@
 def call(Map config = [:]) {
     def maxLines = config.maxLines ?: 150
     def llmUrl   = config.llmUrl   ?: 'http://192.168.56.1:1234/v1/chat/completions'
-    def model    = config.model    ?: 'inkling-2-mini-uncensored'
+    def model    = config.model    ?: 'qwen/qwen3.5-9b'
 
     echo "Запуск анализа логов через LLM (модель: ${model})..."
     echo "URL: ${llmUrl}"
