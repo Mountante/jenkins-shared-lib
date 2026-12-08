@@ -27,7 +27,6 @@ ${buildLog}"""
         def response = httpRequest(
             url: llmUrl,
             httpMode: 'POST',
-            contentType: 'APPLICATION_JSON',
             customHeaders: [
                 [name: 'Authorization', value: "Bearer ${apiKey}"],
                 [name: 'Content-Type', value: 'application/json']
