@@ -1,10 +1,10 @@
 // vars/analyzeWithLLM.groovy
-// Shared Library: анализ логов упавшей сборки через LLM
+// Shared Library: анализ логов упавшей сборки через LLM (DeepSeek)
 
 def call(Map config = [:]) {
     def maxLines = config.maxLines ?: 150
-    def llmUrl   = config.llmUrl   ?: 'http://192.168.56.1:1234/v1/chat/completions'
-    def model    = config.model    ?: 'qwen/qwen3.5-9b'
+    def llmUrl = config.llmUrl ?: 'https://api.deepseek.com/chat/completions'
+    def model = config.model ?: 'deepseek-chat'
 
     echo "Запуск анализа логов через LLM (модель: ${model})..."
     echo "URL: ${llmUrl}"
@@ -19,33 +19,28 @@ def call(Map config = [:]) {
 Логи сборки:
 ${buildLog}"""
 
+        def apiKey = ''
+        withCredentials([string(credentialsId: 'llm-api-key', variable: 'API_KEY')]) {
+            apiKey = env.API_KEY
+        }
+
         def response = httpRequest(
             url: llmUrl,
             httpMode: 'POST',
             contentType: 'APPLICATION_JSON',
-            acceptType: 'APPLICATION_JSON',
+            customHeaders: [
+                [name: 'Authorization', value: "Bearer ${apiKey}"],
+                [name: 'Content-Type', value: 'application/json']
+            ],
             requestBody: groovy.json.JsonOutput.toJson([
                 model: model,
                 messages: [[role: 'user', content: prompt]],
-                max_tokens: 5000
-            ]),
-            validResponseCodes: '100:399'
+                max_tokens: 500
+            ])
         )
 
-        echo "LLM HTTP status: ${response.status}"
-        def raw = response.content ?: ''
-        echo "LLM raw response (первые 500 символов): ${raw.take(500)}"
-
-        def json = new groovy.json.JsonSlurper().parseText(raw)
-
-        if (!json?.choices) {
-            error "Ответ LLM не содержит 'choices'. Сырой ответ: ${raw}"
-        }
-
-        def analysis = json.choices[0]?.message?.content
-        if (!analysis) {
-            error "В ответе LLM нет choices[0].message.content. Сырой ответ: ${raw}"
-        }
+        def json = new groovy.json.JsonSlurper().parseText(response.content)
+        def analysis = json.choices[0].message.content
 
         echo ""
         echo "=========================================="
