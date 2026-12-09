@@ -1,6 +1,8 @@
 // vars/analyzeWithLLM.groovy
 // Shared Library: анализ логов упавшей сборки через LLM (DeepSeek)
 
+import com.omgtu.llm.LogCleaner
+
 def call(Map config = [:]) {
     def maxLines = config.maxLines ?: 300
     def llmUrl = config.llmUrl ?: 'https://api.deepseek.com/chat/completions'
@@ -10,7 +12,9 @@ def call(Map config = [:]) {
     echo "Запуск анализа логов через LLM (модель: ${model})..."
 
     try {
-        def buildLog = currentBuild.rawBuild.getLog(maxLines).join('\n')
+        def rawLog = currentBuild.rawBuild.getLog(maxLines).join('\n')
+        def cleaner = new LogCleaner()
+        def buildLog = cleaner.clean(rawLog)
 
         def promptTemplate = """You are a senior DevOps engineer with 10+ years of experience in CI/CD pipelines. Your mission is to help developers quickly diagnose and fix build failures in Jenkins, reducing downtime and accelerating delivery. The team works on a multi-language project (Python, Java, C#) where the most common issues are dependency conflicts and version incompatibilities.
 
