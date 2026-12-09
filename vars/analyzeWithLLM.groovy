@@ -12,7 +12,6 @@ def call(Map config = [:]) {
     try {
         def buildLog = currentBuild.rawBuild.getLog(maxLines).join('\n')
 
-        // Промпт встроен прямо в код
         def promptTemplate = """You are a senior DevOps engineer with 10+ years of experience in CI/CD pipelines. Your mission is to help developers quickly diagnose and fix build failures in Jenkins, reducing downtime and accelerating delivery. The team works on a multi-language project (Python, Java, C#) where the most common issues are dependency conflicts and version incompatibilities.
 
 CONTEXT:
@@ -33,8 +32,7 @@ TASK (follow these steps in order):
 
 RESPONSE PARAMETERS:
 - Language: Russian (отвечай на русском языке)
-- Style: technical, concrete, no fluff, no apologies
-- Length: 10-20 lines
+- Style: short, concise, technical, no fluff, no apologies
 - Explicitly mention package versions, class names, file paths when visible in logs
 - Do NOT suggest "check the logs" — this is already done
 
@@ -58,7 +56,6 @@ if data is sufficient — write "Данных достаточно">
 
 BUILD LOG:"""
 
-        // Добавляем подсказку про язык, если указано явно
         def langHint = (language != 'auto') ?
             "\n\nKNOWN PROJECT LANGUAGE: ${language}. Consider this when classifying." :
             ""
